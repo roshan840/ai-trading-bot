@@ -1,0 +1,14 @@
+{
+  "behaviors": [
+    {
+      "trigger": "Loss on same symbol within 30 minutes",
+      "warning": "High risk of revenge trading. Emotional recovery period required.",
+      "action": "Cool-off period of 60 minutes before re-entering same symbol."
+    },
+    {
+      "trigger": "Manually widening Stop Loss after trade entry",
+      "warning": "Refusal to accept loss. Deviating from trade plan.",
+      "action": "Deterministic engine rejects any manual stop loss modifications that increase risk."
+    }
+  ]
+}

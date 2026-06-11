@@ -1,0 +1,9 @@
+{
+  "max_allowed_drawdown_pct": 10.0,
+  "daily_loss_limit_pct": 2.0,
+  "warning_drawdown_threshold_pct": 7.0,
+  "leverage_reduction_regime": {
+    "drawdown_5_to_7_pct": 0.5,
+    "drawdown_7_to_10_pct": 0.25
+  }
+}

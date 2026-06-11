@@ -1,0 +1,38 @@
+[
+  {
+    "rule_id": "STK_001",
+    "name": "Max Risk Per Trade",
+    "market": "STOCKS",
+    "value": 1.0,
+    "unit": "percent_equity",
+    "priority": "critical",
+    "description": "Never risk more than 1% of total account equity on a single stock trade."
+  },
+  {
+    "rule_id": "STK_002",
+    "name": "Max Open Positions",
+    "market": "STOCKS",
+    "value": 5,
+    "unit": "count",
+    "priority": "high",
+    "description": "Keep at most 5 open positions concurrently in stocks."
+  },
+  {
+    "rule_id": "STK_003",
+    "name": "Avoid Earnings Announcements",
+    "market": "STOCKS",
+    "value": 3,
+    "unit": "days_before",
+    "priority": "medium",
+    "description": "Avoid entering stock positions 3 days prior to its scheduled earnings announcement."
+  },
+  {
+    "rule_id": "STK_004",
+    "name": "Volume Dry Up Exit",
+    "market": "STOCKS",
+    "value": 0.5,
+    "unit": "ratio_avg_volume",
+    "priority": "medium",
+    "description": "Exit if the rolling 20-period volume falls below 50% of its 50-day average."
+  }
+]

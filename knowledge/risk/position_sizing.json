@@ -1,0 +1,8 @@
+{
+  "max_equity_allocation_per_trade_pct": 20.0,
+  "max_options_allocation_per_trade_pct": 5.0,
+  "options_risk_per_trade_pct": 0.5,
+  "risk_per_trade_pct": 1.0,
+  "atr_multiplier_for_stop_loss": 2.0,
+  "options_size_multiplier_high_volatility": 0.5
+}

@@ -1,0 +1,42 @@
+[
+  {
+    "rule_id": "KS_001",
+    "name": "Daily Loss Limit Breach",
+    "value": 2.0,
+    "unit": "percent_equity",
+    "action": "LOCK_TRADING_AND_SQUARE_OFF",
+    "description": "Trigger emergency square-off and lock all execution for the day if daily realized loss exceeds 2%."
+  },
+  {
+    "rule_id": "KS_002",
+    "name": "Consecutive Losses Limit",
+    "value": 3,
+    "unit": "count",
+    "action": "HALT_ACTIVE_STRATEGY",
+    "description": "Halt further execution of the active strategy if it incurs 3 consecutive losing trades in a single session."
+  },
+  {
+    "rule_id": "KS_003",
+    "name": "Broker Connection Failure",
+    "value": 1,
+    "unit": "boolean",
+    "action": "HALT_ALL_EXECUTION",
+    "description": "Halt trading systems and set state to emergency pause if the broker connection or heartbeat fails."
+  },
+  {
+    "rule_id": "KS_004",
+    "name": "Max Drawdown Breach",
+    "value": 10.0,
+    "unit": "percent_equity",
+    "action": "DEACTIVATE_SYSTEM_UNTIL_MANUAL",
+    "description": "Deactivate system completely and require manual inspection if total portfolio drawdown exceeds 10% from the peak capital."
+  },
+  {
+    "rule_id": "KS_005",
+    "name": "Margin Utilization Limit",
+    "value": 80.0,
+    "unit": "percent_margin",
+    "action": "BLOCK_NEW_ENTRIES",
+    "description": "Decline any new entry orders if broker margin utilization exceeds 80% of available funds."
+  }
+]

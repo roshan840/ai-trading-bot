@@ -1,0 +1,38 @@
+[
+  {
+    "rule_id": "OPT_001",
+    "name": "IV Cap For Buying Options",
+    "market": "OPTIONS",
+    "value": 80.0,
+    "unit": "percent_iv",
+    "priority": "high",
+    "description": "Do not buy options (CE/PE) when the Implied Volatility (IV) exceeds 80% due to extreme premium inflation."
+  },
+  {
+    "rule_id": "OPT_002",
+    "name": "Max Risk Per Option Trade",
+    "market": "OPTIONS",
+    "value": 0.5,
+    "unit": "percent_equity",
+    "priority": "critical",
+    "description": "Never risk more than 0.5% of total account capital on a single option position."
+  },
+  {
+    "rule_id": "OPT_003",
+    "name": "Option Premium Stop Loss",
+    "market": "OPTIONS",
+    "value": 30.0,
+    "unit": "percent_premium",
+    "priority": "critical",
+    "description": "Exit option positions immediately if the premium loses 30% of its entry value."
+  },
+  {
+    "rule_id": "OPT_004",
+    "name": "Block Expiry Day Scalping",
+    "market": "OPTIONS",
+    "value": 1,
+    "unit": "expiry_day_restrict",
+    "priority": "high",
+    "description": "Block expiry-day scalping unless specifically authorized by the options strategy config."
+  }
+]

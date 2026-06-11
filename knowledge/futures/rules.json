@@ -1,0 +1,29 @@
+[
+  {
+    "rule_id": "FUT_001",
+    "name": "Max Lots Per Signal",
+    "market": "FUTURES",
+    "value": 2,
+    "unit": "lots",
+    "priority": "critical",
+    "description": "Never allocate more than 2 lots per futures entry signal."
+  },
+  {
+    "rule_id": "FUT_002",
+    "name": "No Overnight Holdings",
+    "market": "FUTURES",
+    "value": 1,
+    "unit": "intraday_force_exit",
+    "priority": "critical",
+    "description": "Force square-off of all open futures positions before the market close (no overnight holdings)."
+  },
+  {
+    "rule_id": "FUT_003",
+    "name": "Daily Loss Limit",
+    "market": "FUTURES",
+    "value": 2.0,
+    "unit": "percent_equity",
+    "priority": "critical",
+    "description": "Max daily loss limit of 2% on futures trading capital."
+  }
+]

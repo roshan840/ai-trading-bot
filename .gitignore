@@ -1,0 +1,74 @@
+# ─── Python ───────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+parts/
+var/
+sdist/
+develop-eggs/
+.installed.cfg
+lib64/
+.eggs/
+
+# ─── Virtual Environments ─────────────────────────────────
+.env
+venv/
+env/
+ENV/
+.venv/
+
+# ─── Secrets & Credentials ────────────────────────────────
+# IMPORTANT: Never commit real credentials
+# .env is excluded — use .env.example as the template
+.env
+*.pem
+*.key
+*.cert
+
+# ─── Database & Logs ──────────────────────────────────────
+logs/
+*.log
+*.sqlite3
+*.db
+
+# ─── ML Models ────────────────────────────────────────────
+knowledge/risk/xgboost_model.json
+*.model
+*.pkl
+*.joblib
+
+# ─── AI Experience Logs (generated at runtime) ────────────
+knowledge/experience/
+
+# ─── Node / Frontend ──────────────────────────────────────
+dashboard/node_modules/
+dashboard/dist/
+dashboard/.vite/
+
+# ─── IDE ──────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# ─── Testing & Coverage ───────────────────────────────────
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+
+# ─── Docker ───────────────────────────────────────────────
+# (docker-compose.yml IS committed, volumes are not)
+postgres_data/
+redis_data/
+ollama_data/

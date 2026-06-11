@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Quantitative Trading Dashboard</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- TradingView Lightweight Charts -->
+    <script src="https://unpkg.com/lightweight-charts/dist/lightweight-charts.standalone.production.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #0b0f19;
+            color: #f3f4f6;
+        }
+        .code-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .glass-card {
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+        .glow-red {
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.4);
+        }
+        .glow-green {
+            box-shadow: 0 0 15px rgba(34, 197, 94, 0.3);
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-12">
+    <!-- Header -->
+    <header class="border-b border-gray-800 bg-gray-900/60 sticky top-0 z-50 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="h-10 w-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-violet-600 flex items-center justify-center glow-green">
+                    <i data-lucide="cpu" class="text-white h-6 w-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight bg-gradient-to-r from-white via-gray-100 to-indigo-300 bg-clip-text text-transparent">KOTAK NEO AI</h1>
+                    <p class="text-xs text-indigo-400 font-medium tracking-widest uppercase">Quant Engine v1.0</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <span class="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-semibold uppercase flex items-center gap-1.5" id="mode-badge">
+                    <span class="h-2 w-2 rounded-full bg-emerald-400 animate-ping"></span>
+                    Paper Trading
+                </span>
+                
+                <button onclick="triggerKillSwitch()" class="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-lg text-sm font-semibold transition-all duration-200 glow-red hover:scale-105 flex items-center gap-2" id="kill-btn">
+                    <i data-lucide="shield-alert" class="h-4 w-4"></i>
+                    EMERGENCY KILL
+                </button>
+                <button onclick="resumeTrading()" class="hidden px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-sm font-semibold transition-all duration-200 flex items-center gap-2" id="resume-btn">
+                    <i data-lucide="play" class="h-4 w-4"></i>
+                    Resume Trading
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
+        
+        <!-- Metrics Ribbon -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+            <div class="glass-card rounded-2xl p-5 flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-400">Total Net Equity</p>
+                    <h3 class="text-2xl font-bold text-white mt-1" id="equity-value">₹1,000,000.00</h3>
+                </div>
+                <div class="h-12 w-12 rounded-xl bg-indigo-500/10 flex items-center justify-center text-indigo-400">
+                    <i data-lucide="wallet" class="h-6 w-6"></i>
+                </div>
+            </div>
+            <div class="glass-card rounded-2xl p-5 flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-400">Realized P&L (Today)</p>
+                    <h3 class="text-2xl font-bold mt-1 text-gray-300" id="realized-pnl">₹0.00</h3>
+                </div>
+                <div class="h-12 w-12 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400" id="pnl-icon-bg">
+                    <i data-lucide="trending-up" class="h-6 w-6"></i>
+                </div>
+            </div>
+            <div class="glass-card rounded-2xl p-5 flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-400">Margin Utilization</p>
+                    <h3 class="text-2xl font-bold text-white mt-1" id="margin-value">0.00%</h3>
+                </div>
+                <div class="h-12 w-12 rounded-xl bg-orange-500/10 flex items-center justify-center text-orange-400">
+                    <i data-lucide="activity" class="h-6 w-6"></i>
+                </div>
+            </div>
+            <div class="glass-card rounded-2xl p-5 flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-400">System Safety Guard</p>
+                    <h3 class="text-2xl font-bold mt-1 text-emerald-400" id="safety-status">SECURE</h3>
+                </div>
+                <div class="h-12 w-12 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400" id="safety-icon-bg">
+                    <i data-lucide="shield-check" class="h-6 w-6"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upper Section: Charts & AI analysis -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+            <!-- Lightweight Chart -->
+            <div class="lg:col-span-2 glass-card rounded-2xl p-5">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center space-x-2">
+                        <i data-lucide="candlestick-chart" class="text-indigo-400 h-5 w-5"></i>
+                        <h3 class="font-semibold text-white">Live Market Chart (Nifty 50 Index)</h3>
+                    </div>
+                    <span class="text-xs code-font text-gray-400 bg-gray-800 px-2 py-1 rounded" id="chart-price-info">LTP: --</span>
+                </div>
+                <div id="lightweight-chart-container" style="height: 350px;" class="w-full bg-gray-950/40 rounded-xl overflow-hidden"></div>
+            </div>
+
+            <!-- DeepSeek AI Column -->
+            <div class="glass-card rounded-2xl p-5 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center space-x-2">
+                            <i data-lucide="brain-circuit" class="text-indigo-400 h-5 w-5 animate-pulse"></i>
+                            <h3 class="font-semibold text-white">DeepSeek-R1 AI Analysis</h3>
+                        </div>
+                        <button onclick="refreshAIAnalysis()" class="p-1.5 hover:bg-gray-800 rounded transition text-gray-400 hover:text-white" title="Analyze Market">
+                            <i data-lucide="refresh-cw" class="h-4 w-4"></i>
+                        </button>
+                    </div>
+                    <div id="ai-content" class="text-sm text-gray-300 space-y-2 overflow-y-auto max-h-[300px] pr-2 scrollbar-thin">
+                        <p class="text-gray-400 italic">Click refresh to load DeepSeek-R1 trend analysis and market regime comments.</p>
+                    </div>
+                </div>
+                
+                <div class="border-t border-gray-800/80 pt-4 mt-4 flex items-center justify-between">
+                    <span class="text-xs text-gray-400 uppercase tracking-widest font-semibold">Regime Indicator</span>
+                    <span class="px-2.5 py-1 rounded bg-indigo-500/10 text-indigo-400 text-xs font-bold uppercase tracking-wider" id="regime-badge">SIDEWAYS</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Middle Section: Strategy settings & on-demand Backtest -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+            <!-- Strategy Status -->
+            <div class="glass-card rounded-2xl p-5 lg:col-span-1">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center space-x-2">
+                        <i data-lucide="sliders" class="text-indigo-400 h-5 w-5"></i>
+                        <h3 class="font-semibold text-white">Strategy Control Center</h3>
+                    </div>
+                </div>
+                <div class="space-y-4" id="strategies-list">
+                    <!-- Loaded dynamically -->
+                    <div class="flex items-center justify-between p-3 bg-gray-900/40 rounded-xl border border-gray-800/60">
+                        <div>
+                            <p class="font-medium text-sm text-white">EMA Crossover</p>
+                            <p class="text-xs text-gray-500">Allocation: 20%</p>
+                        </div>
+                        <span class="px-2 py-0.5 bg-gray-800 text-gray-400 rounded text-xs">Offline</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Backtester console -->
+            <div class="glass-card rounded-2xl p-5 lg:col-span-2">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center space-x-2">
+                        <i data-lucide="history" class="text-indigo-400 h-5 w-5"></i>
+                        <h3 class="font-semibold text-white">On-Demand Historical Backtest Engine</h3>
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-3 mb-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Select Strategy</label>
+                        <select id="backtest-strategy" class="w-full bg-gray-950/80 border border-gray-800 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                            <option value="EMA_CROSSOVER">EMA Crossover</option>
+                            <option value="RSI_MOMENTUM">RSI Momentum</option>
+                            <option value="BREAKOUT">Breakout Support/Resistance</option>
+                            <option value="SUPERTREND">SuperTrend Strategy</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Backtest Period (Days)</label>
+                        <input type="number" id="backtest-days" min="1" max="30" value="5" class="w-full bg-gray-950/80 border border-gray-800 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div class="flex items-end">
+                        <button onclick="runBacktest()" class="w-full py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-sm font-semibold transition-all duration-200 shadow-md">
+                            Execute Backtest
+                        </button>
+                    </div>
+                </div>
+                <div id="backtest-results" class="bg-gray-950/40 rounded-xl p-4 min-h-[120px] max-h-[150px] overflow-y-auto border border-gray-800/40">
+                    <p class="text-gray-400 italic text-sm text-center pt-8">Select strategy parameters and trigger historical backtesting to view performance summaries.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lower Section: Positions, Orders & Risk events -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Positions Table -->
+            <div class="glass-card rounded-2xl p-5">
+                <div class="flex items-center space-x-2 mb-4">
+                    <i data-lucide="bar-chart-2" class="text-indigo-400 h-5 w-5"></i>
+                    <h3 class="font-semibold text-white">Active Positions</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full text-sm divide-y divide-gray-800">
+                        <thead>
+                            <tr class="text-left text-gray-400 font-semibold uppercase tracking-wider text-xs">
+                                <th class="pb-3">Symbol</th>
+                                <th class="pb-3">Side</th>
+                                <th class="pb-3 text-right">Qty</th>
+                                <th class="pb-3 text-right">Avg Price</th>
+                                <th class="pb-3 text-right">LTP</th>
+                                <th class="pb-3 text-right">Floating P&L</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-800/40 text-gray-200" id="positions-tbody">
+                            <tr>
+                                <td colspan="6" class="py-6 text-center text-gray-500 italic">No active positions.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Orders Table -->
+            <div class="glass-card rounded-2xl p-5">
+                <div class="flex items-center space-x-2 mb-4">
+                    <i data-lucide="list-ordered" class="text-indigo-400 h-5 w-5"></i>
+                    <h3 class="font-semibold text-white">Order Book Logs (Latest 50)</h3>
+                </div>
+                <div class="overflow-x-auto max-h-[250px] overflow-y-auto">
+                    <table class="min-w-full text-sm divide-y divide-gray-800">
+                        <thead>
+                            <tr class="text-left text-gray-400 font-semibold uppercase tracking-wider text-xs">
+                                <th class="pb-3">Time</th>
+                                <th class="pb-3">Symbol</th>
+                                <th class="pb-3">Type</th>
+                                <th class="pb-3 text-right">Price</th>
+                                <th class="pb-3 text-right">Qty</th>
+                                <th class="pb-3 text-right">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-800/40 text-gray-200" id="orders-tbody">
+                            <tr>
+                                <td colspan="6" class="py-6 text-center text-gray-500 italic">Order book is empty.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- JS Logic -->
+    <script>
+        const API_URL = "http://localhost:8000/api";
+        const WS_URL = "ws://localhost:8000/api/ws";
+        
+        let chart;
+        let candleSeries;
+        let mockCandleData = [];
+        let socket;
+
+        // Initialize icons
+        lucide.createIcons();
+
+        // 1. Initialize TradingView Lightweight Chart
+        function initChart() {
+            const chartContainer = document.getElementById('lightweight-chart-container');
+            chart = LightweightCharts.createChart(chartContainer, {
+                layout: {
+                    background: { type: 'solid', color: '#090d16' },
+                    textColor: '#9ca3af',
+                },
+                grid: {
+                    vertLines: { color: '#1f2937' },
+                    horzLines: { color: '#1f2937' },
+                },
+                crosshair: {
+                    mode: LightweightCharts.CrosshairMode.Normal,
+                },
+                rightPriceScale: {
+                    borderColor: '#374151',
+                },
+                timeScale: {
+                    borderColor: '#374151',
+                    timeVisible: true,
+                    secondsVisible: false,
+                },
+            });
+
+            candleSeries = chart.addCandlestickSeries({
+                upColor: '#22c55e',
+                downColor: '#ef4444',
+                borderDownColor: '#ef4444',
+                borderUpColor: '#22c55e',
+                wickDownColor: '#ef4444',
+                wickUpColor: '#22c55e',
+            });
+
+            // Populate dummy chart history initially
+            let start = new Date();
+            let basePrice = 22500.0;
+            let initialData = [];
+            for (let i = 100; i >= 0; i--) {
+                let time = new Date(start.getTime() - i * 5 * 60000);
+                let open = basePrice + (Math.random() - 0.5) * 20;
+                let close = open + (Math.random() - 0.5) * 20;
+                initialData.append({
+                    time: time.getTime() / 1000,
+                    open: open,
+                    high: Math.max(open, close) + Math.random() * 10,
+                    low: Math.min(open, close) - Math.random() * 10,
+                    close: close
+                });
+                basePrice = close;
+            }
+            // Fix key name (Lightweight charts needs 'time' in epoch seconds)
+            initialData = initialData.map(d => ({...d, time: Math.floor(d.time)}));
+            candleSeries.setData(initialData);
+            chart.timeScale().fitContent();
+            
+            mockCandleData = initialData;
+        }
+
+        // 2. Refresh Data from backend
+        async function refreshData() {
+            try {
+                // Fetch P&L
+                const pnlRes = await fetch(`${API_URL}/pnl`);
+                const pnl = await pnlRes.json();
+                document.getElementById('equity-value').innerText = `₹${pnl.equity.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+                
+                const realizedEl = document.getElementById('realized-pnl');
+                realizedEl.innerText = `₹${pnl.realized_pnl.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+                
+                if (pnl.realized_pnl > 0) {
+                    realizedEl.className = "text-2xl font-bold mt-1 text-emerald-400";
+                } else if (pnl.realized_pnl < 0) {
+                    realizedEl.className = "text-2xl font-bold mt-1 text-rose-400";
+                } else {
+                    realizedEl.className = "text-2xl font-bold mt-1 text-gray-300";
+                }
+
+                // Fetch System status & parameters
+                const statusRes = await fetch(`${API_URL}/status`);
+                const status = await statusRes.json();
+                
+                const modeEl = document.getElementById('mode-badge');
+                modeEl.innerHTML = `<span class="h-2 w-2 rounded-full ${status.trading_mode === 'LIVE' ? 'bg-rose-500 animate-ping' : 'bg-emerald-400 animate-ping'}"></span> ${status.trading_mode} TRADING`;
+                modeEl.className = `px-3 py-1 rounded-full ${status.trading_mode === 'LIVE' ? 'bg-rose-500/10 text-rose-400 border border-rose-500/20' : 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'} text-xs font-semibold uppercase flex items-center gap-1.5`;
+
+                document.getElementById('margin-value').innerText = `${status.margin_utilization_pct.toFixed(2)}%`;
+
+                const safetyEl = document.getElementById('safety-status');
+                const safetyIconBg = document.getElementById('safety-icon-bg');
+                if (status.emergency_kill_switch) {
+                    safetyEl.innerText = "LOCKED / HALTED";
+                    safetyEl.className = "text-2xl font-bold mt-1 text-rose-500";
+                    safetyIconBg.className = "h-12 w-12 rounded-xl bg-rose-500/10 flex items-center justify-center text-rose-500";
+                    
+                    document.getElementById('kill-btn').classList.add('hidden');
+                    document.getElementById('resume-btn').classList.remove('hidden');
+                } else {
+                    safetyEl.innerText = "SECURE";
+                    safetyEl.className = "text-2xl font-bold mt-1 text-emerald-400";
+                    safetyIconBg.className = "h-12 w-12 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400";
+                    
+                    document.getElementById('kill-btn').classList.remove('hidden');
+                    document.getElementById('resume-btn').classList.add('hidden');
+                }
+
+                // Fetch Positions
+                const posRes = await fetch(`${API_URL}/positions`);
+                const positions = await posRes.json();
+                const posBody = document.getElementById('positions-tbody');
+                
+                if (positions.length === 0) {
+                    posBody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-gray-500 italic">No active positions.</td></tr>`;
+                } else {
+                    posBody.innerHTML = positions.map(pos => {
+                        const isLong = pos.quantity > 0;
+                        const pnlVal = pos.unrealized_pnl;
+                        const pnlColor = pnlVal >= 0 ? 'text-emerald-400' : 'text-rose-400';
+                        return `
+                            <tr class="hover:bg-gray-900/20">
+                                <td class="py-3 font-semibold text-white">${pos.symbol}</td>
+                                <td class="py-3"><span class="px-2 py-0.5 rounded text-xs font-bold ${isLong ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'}">${isLong ? 'LONG' : 'SHORT'}</span></td>
+                                <td class="py-3 text-right font-semibold">${pos.quantity}</td>
+                                <td class="py-3 text-right">₹${pos.average_price.toFixed(2)}</td>
+                                <td class="py-3 text-right">₹${pos.current_price.toFixed(2)}</td>
+                                <td class="py-3 text-right font-bold ${pnlColor}">₹${pnlVal.toFixed(2)}</td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+
+                // Fetch Orders
+                const ordRes = await fetch(`${API_URL}/orders`);
+                const orders = await ordRes.json();
+                const ordBody = document.getElementById('orders-tbody');
+                
+                if (orders.length === 0) {
+                    ordBody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-gray-500 italic">Order book is empty.</td></tr>`;
+                } else {
+                    ordBody.innerHTML = orders.map(ord => {
+                        const statusColor = ord.status === 'FILLED' ? 'text-emerald-400' : (ord.status === 'REJECTED' || ord.status === 'CANCELLED' ? 'text-rose-400' : 'text-orange-400');
+                        // Slice timestamp
+                        const time = ord.created_at ? ord.created_at.substring(11, 19) : '--';
+                        return `
+                            <tr class="hover:bg-gray-900/20">
+                                <td class="py-3 text-gray-400">${time}</td>
+                                <td class="py-3 font-semibold text-white">${ord.symbol_token}</td>
+                                <td class="py-3"><span class="px-2 py-0.5 rounded text-xs font-bold ${ord.side === 'BUY' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'}">${ord.side}</span></td>
+                                <td class="py-3 text-right">₹${ord.price.toFixed(2)}</td>
+                                <td class="py-3 text-right font-semibold">${ord.quantity}</td>
+                                <td class="py-3 text-right font-bold ${statusColor}">${ord.status}</td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+
+                // Fetch Strategies list
+                const stratRes = await fetch(`${API_URL}/strategies`);
+                const strategies = await stratRes.json();
+                const stratList = document.getElementById('strategies-list');
+                
+                stratList.innerHTML = strategies.map(strat => {
+                    return `
+                        <div class="flex items-center justify-between p-3 bg-gray-900/40 rounded-xl border border-gray-800/60 transition duration-200 hover:border-gray-700">
+                            <div>
+                                <p class="font-semibold text-sm text-white">${strat.name}</p>
+                                <p class="text-xs text-gray-500">Allocation: ${strat.allocation_pct}%</p>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <button onclick="toggleStrategy(${strat.id})" class="px-3 py-1 text-xs rounded-lg font-semibold transition ${strat.is_active ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'}">
+                                    ${strat.is_active ? 'ENABLED' : 'PAUSED'}
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+            } catch (err) {
+                console.error("Error refreshing dashboard stats:", err);
+            }
+        }
+
+        // 3. Command API Actions
+        async function triggerKillSwitch() {
+            if (confirm("Are you sure you want to trigger the EMERGENCY KILL SWITCH? This will square off all active positions and halt trading.")) {
+                await fetch(`${API_URL}/kill`, {method: 'POST'});
+                await refreshData();
+            }
+        }
+
+        async function resumeTrading() {
+            await fetch(`${API_URL}/resume`, {method: 'POST'});
+            await refreshData();
+        }
+
+        async function toggleStrategy(id) {
+            await fetch(`${API_URL}/strategies/${id}/toggle`, {method: 'POST'});
+            await refreshData();
+        }
+
+        // 4. Run on-demand Backtest
+        async function runBacktest() {
+            const strategy = document.getElementById('backtest-strategy').value;
+            const days = document.getElementById('backtest-days').value;
+            const resBox = document.getElementById('backtest-results');
+            
+            resBox.innerHTML = `<p class="text-indigo-400 italic text-center pt-8 animate-pulse">Running backtest simulation over Nifty historical data...</p>`;
+            
+            try {
+                const res = await fetch(`${API_URL}/backtest?strategy_name=${strategy}&days=${days}`, {method: 'POST'});
+                const data = await res.json();
+                
+                resBox.innerHTML = `
+                    <div class="text-xs grid grid-cols-2 gap-x-4 gap-y-1 text-gray-300">
+                        <p><span class="text-gray-500">Strategy:</span> <span class="font-bold text-white">${strategy}</span></p>
+                        <p><span class="text-gray-500">CAGR:</span> <span class="font-bold text-emerald-400">${data.cagr_pct.toFixed(2)}%</span></p>
+                        <p><span class="text-gray-500">Total Trades:</span> <span class="font-bold text-white">${data.total_trades}</span></p>
+                        <p><span class="text-gray-500">Max Drawdown:</span> <span class="font-bold text-rose-400">${data.max_drawdown_pct.toFixed(2)}%</span></p>
+                        <p><span class="text-gray-500">Win Rate:</span> <span class="font-bold text-white">${data.win_rate_pct.toFixed(2)}%</span></p>
+                        <p><span class="text-gray-500">Profit Factor:</span> <span class="font-bold text-white">${data.profit_factor.toFixed(2)}</span></p>
+                    </div>
+                `;
+            } catch (err) {
+                resBox.innerHTML = `<p class="text-rose-400 italic text-center pt-8">Backtest execution failed.</p>`;
+            }
+        }
+
+        // 5. DeepSeek AI commentary loader
+        async function refreshAIAnalysis() {
+            const aiBox = document.getElementById('ai-content');
+            aiBox.innerHTML = `
+                <div class="flex items-center justify-center py-12">
+                    <div class="h-6 w-6 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
+                    <span class="ml-2 text-xs text-gray-400">DeepSeek-R1 is thinking...</span>
+                </div>
+            `;
+            
+            try {
+                // Token "26000" corresponds to default Nifty Index
+                const res = await fetch(`${API_URL}/market-analysis/26000`);
+                const data = await res.json();
+                
+                // Format the <think> blocks nicely
+                let text = data.commentary || "No commentary received.";
+                text = text.replace(/<think>([\s\S]*?)<\/think>/g, '<div class="p-3 bg-gray-950/80 border border-gray-900 rounded-xl text-xs text-gray-400 italic code-font my-2"><span class="block text-[10px] uppercase font-bold text-indigo-400/70 tracking-widest mb-1">DeepSeek Reasoning Process</span>$1</div>');
+                
+                aiBox.innerHTML = `<div class="space-y-2 leading-relaxed">${text}</div>`;
+                
+                document.getElementById('regime-badge').innerText = data.regime || "SIDEWAYS";
+            } catch (err) {
+                aiBox.innerHTML = `<p class="text-rose-400 italic text-sm">AI connection timeout. Using deterministic fallback.</p>`;
+            }
+        }
+
+        // 6. Connect WebSockets for Real-time ticks
+        function connectWebSocket() {
+            socket = new WebSocket(WS_URL);
+            
+            socket.onopen = () => {
+                console.log("WebSocket connection established.");
+                // Subscribe to NIFTY ticks
+                socket.send(JSON.stringify({
+                    action: "SUBSCRIBE",
+                    tokens: ["26000", "FUT_NIFTY"]
+                }));
+            };
+
+            socket.onmessage = (event) => {
+                const payload = JSON.parse(event.data);
+                if (payload.type === "TICK") {
+                    const tick = payload.data;
+                    
+                    if (tick.symbol_token === "26000") {
+                        // Update LTP info in chart header
+                        document.getElementById('chart-price-info').innerText = `LTP: ₹${tick.last_price.toFixed(2)}`;
+                        
+                        // Push new price to TradingView chart
+                        const lastCandle = mockCandleData[mockCandleData.length - 1];
+                        const currentTime = Math.floor(Date.now() / 1000);
+                        
+                        // Check if we should update or create a new 5-minute candle
+                        if (currentTime - lastCandle.time < 300) {
+                            lastCandle.close = tick.last_price;
+                            lastCandle.high = Math.max(lastCandle.high, tick.last_price);
+                            lastCandle.low = Math.min(lastCandle.low, tick.last_price);
+                            candleSeries.update(lastCandle);
+                        } else {
+                            const newCandle = {
+                                time: lastCandle.time + 300,
+                                open: tick.last_price,
+                                high: tick.last_price,
+                                low: tick.last_price,
+                                close: tick.last_price
+                            };
+                            mockCandleData.push(newCandle);
+                            candleSeries.update(newCandle);
+                        }
+                    }
+                    
+                    // Periodic quick metrics updates on tick
+                    refreshData();
+                }
+            };
+
+            socket.onclose = () => {
+                console.log("WebSocket disconnected. Retrying in 3 seconds...");
+                setTimeout(connectWebSocket, 3000);
+            };
+        }
+
+        // Init
+        window.onload = () => {
+            initChart();
+            refreshData();
+            connectWebSocket();
+            refreshAIAnalysis();
+            // Regular stats polling
+            setInterval(refreshData, 10000);
+        };
+    </script>
+</body>
+</html>
